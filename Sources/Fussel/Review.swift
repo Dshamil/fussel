@@ -60,6 +60,7 @@ struct ReviewView: View {
                 }
                 Spacer(minLength: 20)
                 HStack(spacing: 14) {
+                    backButton
                     Button { decide(trash: false) } label: { Label("Keep", systemImage: "arrow.left") }
                         .buttonStyle(SecondaryButtonStyle())
                         .keyboardShortcut(.leftArrow, modifiers: [])
@@ -74,19 +75,19 @@ struct ReviewView: View {
                     Text(picked.isEmpty ? "Nothing picked for the Trash."
                          : "\(picked.count == 1 ? "1 file" : "\(picked.count) files") picked · \(picked.reduce(0) { $0 + $1.size }.byteString). Clean moves them to the Trash.")
                         .font(.system(size: 12)).foregroundStyle(palette.secondary)
-                    Button("Back to the List", action: close)
-                        .buttonStyle(ActionButtonStyle())
-                        .keyboardShortcut(.defaultAction)
-                        .padding(.top, 8)
+                    HStack(spacing: 14) {
+                        backButton
+                        Button("Back to the List", action: close)
+                            .buttonStyle(ActionButtonStyle())
+                            .keyboardShortcut(.defaultAction)
+                    }
+                    .padding(.top, 8)
                 }
                 .transition(.scale(scale: 0.9).combined(with: .opacity))
                 Spacer(minLength: 20)
             }
-            Button { goBack() } label: { Text("← keep  ·  → trash  ·  ⌘Z back") }
-                .buttonStyle(.plain)
+            Text("← keep  ·  → trash  ·  ⌘Z back")
                 .font(.system(size: 11)).foregroundStyle(palette.secondary)
-                .keyboardShortcut("z", modifiers: .command)
-                .disabled(past.isEmpty)
                 .padding(.top, 12)
         }
         .padding(.horizontal, 32)
@@ -94,6 +95,15 @@ struct ReviewView: View {
         .padding(.bottom, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(palette.content)
+    }
+
+    /// Undoes the last pick and shows that file again (⌘Z).
+    private var backButton: some View {
+        Button { goBack() } label: { Label("Back", systemImage: "arrow.uturn.backward") }
+            .buttonStyle(SecondaryButtonStyle())
+            .keyboardShortcut("z", modifiers: .command)
+            .disabled(past.isEmpty)
+            .help("Go back one file")
     }
 
     private func decide(trash: Bool) {
@@ -156,6 +166,21 @@ private struct ReviewCard: View {
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(palette.card))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(palette.cardStroke, lineWidth: 1))
         .shadow(color: .black.opacity(faded ? 0.04 : 0.12), radius: faded ? 4 : 16, y: faded ? 2 : 8)
+        .overlay(alignment: .topTrailing) {
+            if !faded {
+                Button {
+                    NSWorkspace.shared.activateFileViewerSelecting([item.url])
+                } label: {
+                    Image(systemName: "magnifyingglass").font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(palette.secondary)
+                        .frame(width: 28, height: 28)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Show in Finder")
+                .padding(10)
+            }
+        }
         .opacity(faded ? 0.7 : 1)
         .help(item.displayPath)
         .task(id: item.url) {
