@@ -105,7 +105,8 @@ struct SettingsView: View {
                     Text("Glass").tag(AppearanceChoice.glass.rawValue)
                     Text("Pure").tag(AppearanceChoice.pure.rawValue)
                 }
-                .pickerStyle(.segmented)
+                // A pop-up menu fits any window width; five segments ran off the left edge.
+                .pickerStyle(.menu)
             }
             Section("Leave Alone") {
                 ForEach(excluded, id: \.self) { path in
