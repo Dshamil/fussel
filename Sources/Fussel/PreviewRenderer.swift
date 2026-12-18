@@ -41,9 +41,6 @@ enum PreviewRenderer {
             render("ready", scheme: scheme, page: .overview, to: dir, name: "sidebar-\(name(scheme))-ready")
             render("ready", scheme: scheme, page: .tool(.junk), to: dir, name: "sidebar-\(name(scheme))-junk-ready")
         }
-        UserDefaults.standard.set(AppearanceChoice.oreo.rawValue, forKey: SettingsKey.appearance)
-        render("ready", scheme: .dark, page: .tool(.junk), to: dir, name: "sidebar-oreo-junk-ready")
-        UserDefaults.standard.set(saved, forKey: SettingsKey.appearance)
         UserDefaults.standard.set(false, forKey: SettingsKey.showSidebar)
 
         // The Glass style, over a stand-in desktop.
@@ -52,11 +49,6 @@ enum PreviewRenderer {
             render("ready", scheme: scheme, page: .overview, to: dir, name: "glass-\(name(scheme))-ready")
             render("ready", scheme: scheme, page: .tool(.junk), to: dir, name: "glass-\(name(scheme))-junk-ready")
         }
-        UserDefaults.standard.set(AppearanceChoice.oreo.rawValue, forKey: SettingsKey.appearance)
-        render("ready", scheme: .dark, page: .overview, to: dir, name: "oreo-ready")
-        render("ready", scheme: .dark, page: .tool(.junk), to: dir, name: "oreo-junk-ready")
-        render("ready", scheme: .dark, page: .tool(.uninstaller), to: dir, name: "oreo-uninstaller-ready")
-        UserDefaults.standard.set(AppearanceChoice.glass.rawValue, forKey: SettingsKey.appearance)
         render("ready", scheme: .light, page: .tool(.uninstaller), to: dir, name: "glass-light-uninstaller-ready")
 
         // The Pure style.

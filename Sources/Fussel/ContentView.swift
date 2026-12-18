@@ -37,17 +37,8 @@ struct ContentView: View {
             if showSidebar {
             // The sidebar and its dividing line slide in and out as one piece.
             HStack(spacing: 0) {
-                Group {
-                    if appearance == AppearanceChoice.oreo.rawValue {
-                        // Oreo: the sidebar stays light while the rest of the window is dark.
-                        Sidebar(page: $page)
-                            .environment(\.palette, .oreoSide)
-                            .environment(\.colorScheme, .light)
-                    } else {
-                        Sidebar(page: $page)
-                    }
-                }
-                .frame(width: min(sidebarWidth, widest))
+                Sidebar(page: $page)
+                    .frame(width: min(sidebarWidth, widest))
                 SidebarDivider(width: $sidebarWidth, widest: widest)
             }
             .transition(.move(edge: .leading))
@@ -78,6 +69,9 @@ struct ContentView: View {
                 .ignoresSafeArea(edges: .top)
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+        // Pure has its own type, which text only picks up when it is drawn anew: switching to or from
+        // Pure redraws the window once, so no heading is left in the old type. The page stays.
+        .id(appearance == AppearanceChoice.pure.rawValue)
         .background { if palette.isGlass { GlassBackdrop() } else { palette.content } }
         .overlay(alignment: .bottom) { CleanToast() }
         .overlay { if app.showTutorial { Tutorial().transition(.opacity) } }
@@ -263,9 +257,31 @@ private struct SidebarRow: View {
     }
 }
 
+/// The badge at the top: the app icon as in the Dock (still, in the Mac's own icon style),
+/// or, if chosen in Settings, the drawn Fussel who moves.
+private struct SidebarFussel: View {
+    let busy: Bool
+    @AppStorage(SettingsKey.animatedFussel) private var animated = false
+
+    var body: some View {
+        if animated {
+            AnimatedFussel(busy: busy)
+        } else {
+            Image(nsImage: AppIcon.image)
+                .resizable()
+                .interpolation(.high)
+                // The icon carries the Mac's margin around its tile; this keeps the tile about 31 pt.
+                .frame(width: 38, height: 38)
+                .frame(width: 34, height: 34)
+                .help("Fussel")
+                .accessibilityHidden(true)
+        }
+    }
+}
+
 /// The Fussel badge at the top of the sidebar. Blinks now and then, flicks his curl when you point at him,
 /// swings it while he scans, hops when clicked, smiles after cleaning and gets sleepy on a low battery.
-private struct SidebarFussel: View {
+private struct AnimatedFussel: View {
     let busy: Bool
     @Environment(AppModel.self) private var app
     @Environment(\.palette) private var palette
@@ -468,6 +484,16 @@ private struct Snooze: View {
         .offset(x: 14, y: -6)
         .allowsHitTesting(false)
     }
+}
+
+/// The app icon. Preview renders run without the app bundle, so they take the built icon from the project.
+enum AppIcon {
+    static let image: NSImage = {
+        if Bundle.main.bundleURL.pathExtension == "app" { return NSApp.applicationIconImage }
+        let icns = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            .appendingPathComponent("Resources/AppIcon/AppIcon.icns")
+        return NSImage(contentsOf: icns) ?? NSApp.applicationIconImage
+    }()
 }
 
 /// Free space and the one-click clean at the bottom of the sidebar.
@@ -1531,7 +1557,6 @@ private struct TopBar: View {
     static let height: CGFloat = 52
     @Environment(AppModel.self) private var app
     @Environment(\.palette) private var palette
-    @AppStorage(SettingsKey.appearance) private var appearance = AppearanceChoice.system.rawValue
     @Binding var page: Page
     @Binding var showSidebar: Bool
     @State private var showingHistory = false
@@ -1565,8 +1590,6 @@ private struct TopBar: View {
                     .padding(.leading, 4)
                 Wordmark()
             }
-            // Oreo: over the light sidebar, these take the sidebar's colors.
-            .modifier(OreoSide(on: showSidebar && appearance == AppearanceChoice.oreo.rawValue))
 
             if !showSidebar, let place {
                 Image(systemName: "chevron.right")
@@ -1616,16 +1639,6 @@ private struct Wordmark: View {
     }
 }
 
-private struct OreoSide: ViewModifier {
-    let on: Bool
-    func body(content: Content) -> some View {
-        if on {
-            content.environment(\.palette, .oreoSide).environment(\.colorScheme, .light)
-        } else {
-            content
-        }
-    }
-}
 
 /// A small round button for the top bar.
 private struct RoundButton: View {

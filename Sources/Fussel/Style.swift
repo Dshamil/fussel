@@ -66,17 +66,6 @@ struct Palette {
         sheet: Color(hex: 0x1E1E20)
     )
 
-    /// The Oreo style: a white sidebar next to a black main area.
-    static let oreoSide: Palette = {
-        var p = Palette.light
-        p.sidebar = .white
-        p.selection = Color(hex: 0xEDEDF0)
-        return p
-    }()
-
-    /// The main area of Oreo is exactly the Dark style.
-    static let oreoMain = Palette.dark
-
     static let pureLight = Palette(
         isDark: false,
         content: Color(hex: 0xF5F5F7),
@@ -141,16 +130,20 @@ struct Palette {
 /// The look picked in Settings: follow the Mac, always light, always dark, or Glass and Pure (which
 /// follow the Mac's light or dark).
 enum AppearanceChoice: String, CaseIterable {
-    case system, light, dark, glass, oreo, pure
+    case system, light, dark, glass, pure
 
     static var current: AppearanceChoice {
         AppearanceChoice(rawValue: UserDefaults.standard.string(forKey: SettingsKey.appearance) ?? "") ?? .system
     }
 
     static func apply() {
+        // The Oreo style is gone (its white sidebar is hidden by default now); its dark main area stays.
+        if UserDefaults.standard.string(forKey: SettingsKey.appearance) == "oreo" {
+            UserDefaults.standard.set(AppearanceChoice.dark.rawValue, forKey: SettingsKey.appearance)
+        }
         switch current {
         case .light: NSApp.appearance = NSAppearance(named: .aqua)
-        case .dark, .oreo: NSApp.appearance = NSAppearance(named: .darkAqua)
+        case .dark: NSApp.appearance = NSAppearance(named: .darkAqua)
         case .system, .glass, .pure: NSApp.appearance = nil
         }
     }
@@ -279,8 +272,7 @@ struct StyledRoot<Content: View>: View {
 
     var body: some View {
         let glass = appearance == AppearanceChoice.glass.rawValue
-        let palette: Palette = appearance == AppearanceChoice.oreo.rawValue ? .oreoMain
-            : appearance == AppearanceChoice.pure.rawValue ? (scheme == .dark ? .pureDark : .pureLight)
+        let palette: Palette = appearance == AppearanceChoice.pure.rawValue ? (scheme == .dark ? .pureDark : .pureLight)
             : scheme == .dark ? (glass ? .glassDark : .dark) : (glass ? .glassLight : .light)
         content
             .environment(\.palette, palette)

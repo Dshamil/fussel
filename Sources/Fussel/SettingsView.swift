@@ -6,6 +6,7 @@ enum SettingsKey {
     static let oldFileDays = "oldFileDays"
     static let downloadDays = "downloadDays"
     static let sounds = "playSounds"
+    static let animatedFussel = "animatedFussel"
     static let appearance = "appearance"
     static let showSidebar = "showSidebar"
     static let showInDock = "showInDock"
@@ -70,6 +71,7 @@ struct SettingsView: View {
     @AppStorage(FluffWatcher.enabledKey) private var weeklyCheck = true
     @AppStorage(FusselUpdater.autoKey) private var autoUpdate = true
     @AppStorage(SettingsKey.sounds) private var playSounds = false
+    @AppStorage(SettingsKey.animatedFussel) private var animatedFussel = false
     @AppStorage(SettingsKey.showInDock) private var showInDock = false
     @AppStorage(SettingsKey.appearance) private var appearance = AppearanceChoice.system.rawValue
     @State private var excluded = Exclusions.folders
@@ -101,7 +103,6 @@ struct SettingsView: View {
                     Text("Light").tag(AppearanceChoice.light.rawValue)
                     Text("Dark").tag(AppearanceChoice.dark.rawValue)
                     Text("Glass").tag(AppearanceChoice.glass.rawValue)
-                    Text("Oreo").tag(AppearanceChoice.oreo.rawValue)
                     Text("Pure").tag(AppearanceChoice.pure.rawValue)
                 }
                 .pickerStyle(.segmented)
@@ -161,8 +162,12 @@ struct SettingsView: View {
                     }
                 }
             }
-            Section("Sounds") {
+            Section("Sounds and Motion") {
                 Toggle("Play little sounds", isOn: $playSounds)
+                Toggle("Animated Fussel at the top", isOn: $animatedFussel)
+                Text("Off shows the app icon, as in your Dock. On, Fussel watches your pointer, rocks while he scans and hops after a clean-up.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Section("Updates") {
                 Toggle("Check for Fussel updates automatically", isOn: $autoUpdate)

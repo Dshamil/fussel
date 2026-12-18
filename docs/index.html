@@ -361,19 +361,19 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
     <div class="wrap looks">
       <div class="shot">
         <video id="looks" autoplay muted loop playsinline preload="metadata" poster="screenshots/styles.jpg?v=13" width="960" height="740"
-               aria-label="Fussel in Light, Dark, Glass and Oreo">
+               aria-label="Fussel in Light, Dark, Glass and Pure">
           <source src="screenshots/styles.mp4?v=13" type="video/mp4">
-          <img src="screenshots/styles.gif?v=13" alt="Fussel in Light, Dark, Glass and Oreo" width="960" height="740">
+          <img src="screenshots/styles.gif?v=14" alt="Fussel in Light, Dark, Glass and Pure" width="960" height="740">
         </video>
       </div>
       <div class="head" style="margin:0">
-        <h2>Light, Dark, Glass or Oreo.</h2>
-        <p class="lede">Follow your Mac, or pick one. Glass lets your desktop shine through, softly blurred. Oreo pairs a white sidebar with a dark main area.</p>
+        <h2>Light, Dark, Glass or Pure.</h2>
+        <p class="lede">Follow your Mac, or pick one. Glass lets your desktop shine through, softly blurred. Pure is the quietest: no outlines, flat buttons, lighter type.</p>
         <div class="swatches">
           <button type="button" data-look="0" aria-pressed="true"><i style="background:#FFFFFF"></i>Light</button>
           <button type="button" data-look="1" aria-pressed="false"><i style="background:#1E1E20"></i>Dark</button>
           <button type="button" data-look="2" aria-pressed="false"><i style="background:linear-gradient(135deg,#E4E4E7,#BFC0C6)"></i>Glass</button>
-          <button type="button" data-look="4" aria-pressed="false"><i style="background:linear-gradient(90deg,#FFFFFF 50%,#1E1E20 50%)"></i>Oreo</button>
+          <button type="button" data-look="4" aria-pressed="false"><i style="background:#FFFFFF;box-shadow:inset 0 0 0 1px #D2D2D7"></i>Pure</button>
         </div>
       </div>
     </div>
@@ -477,7 +477,7 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
   });
 
   // The style buttons follow the looks video, and a press jumps to that look. The video holds each of its
-  // five looks (Light, Dark, Glass light, Glass dark, Oreo) for 1.6 s, then wipes for 13 frames.
+  // five looks (Light, Dark, Glass light, Glass dark, Pure) for 1.6 s, then wipes for 13 frames.
   const looks = document.getElementById("looks");
   const look = 1.6 + 13 / 30;
   const buttons = [...document.querySelectorAll(".swatches button")];

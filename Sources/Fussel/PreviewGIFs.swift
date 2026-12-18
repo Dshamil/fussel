@@ -26,10 +26,10 @@ extension PreviewRenderer {
         // 60 frames a second with a longer, eased fade: the website plays these big, where any step shows.
         writeVideo(crossfade(sharpTour, hold: 1.8, steps: 26, step: 1.0 / 60), to: dir.appendingPathComponent("tour.mp4"))
 
-        // The looks: Light, Dark, Glass in both, and Oreo.
+        // The looks: Light, Dark, Glass in both, and Pure.
         var looks: [CGImage] = []
         var sharpLooks: [CGImage] = []
-        for (choice, scheme) in [(AppearanceChoice.light, ColorScheme.light), (.dark, .dark), (.glass, .light), (.glass, .dark), (.oreo, .dark)] {
+        for (choice, scheme) in [(AppearanceChoice.light, ColorScheme.light), (.dark, .dark), (.glass, .light), (.glass, .dark), (.pure, .light)] {
             UserDefaults.standard.set(choice.rawValue, forKey: SettingsKey.appearance)
             if let image = window("ready", scheme: scheme, page: .overview) { looks.append(image) }
             if let image = window("ready", scheme: scheme, page: .overview, scale: 2) { sharpLooks.append(image) }
