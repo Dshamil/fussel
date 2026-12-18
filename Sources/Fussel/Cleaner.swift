@@ -90,15 +90,21 @@ enum Cleaner {
 }
 
 enum Permissions {
-    /// Reading the TCC database only works with Full Disk Access, which makes it a reliable probe.
+    /// Places only Full Disk Access can read. One readable place is enough. macOS 27 has no per-user
+    /// TCC database any more, so checking that file alone said "no access" even with access granted.
     static var hasFullDiskAccess: Bool {
-        let probe = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/com.apple.TCC/TCC.db")
-        if let handle = try? FileHandle(forReadingFrom: probe) {
-            try? handle.close()
-            return true
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let files = ["\(home)/Library/Application Support/com.apple.TCC/TCC.db",
+                     "/Library/Application Support/com.apple.TCC/TCC.db"]
+        let folders = ["\(home)/Library/Safari", "\(home)/Library/Mail",
+                       "\(home)/Library/Containers/com.apple.stocks", "\(home)/Library/Messages"]
+        for path in files {
+            if let handle = FileHandle(forReadingAtPath: path) {
+                try? handle.close()
+                return true
+            }
         }
-        return false
+        return folders.contains { (try? FileManager.default.contentsOfDirectory(atPath: $0)) != nil }
     }
 
     static func openFullDiskAccessSettings() {
