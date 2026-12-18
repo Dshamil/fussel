@@ -54,6 +54,9 @@ enum Cleaner {
             home + "/.trash", library + "/caches", library + "/logs", library + "/application support",
             library + "/preferences", library + "/containers", library + "/group containers",
             library + "/launchagents", library + "/developer", library + "/developer/xcode",
+            // Xcode's own settings (key bindings, themes) and the simulators' phones live here.
+            library + "/developer/xcode/userdata", library + "/developer/coresimulator",
+            library + "/developer/coresimulator/devices",
             library + "/mobile documents", library + "/cloudstorage", library + "/mail", library + "/messages",
             "/applications",
         ]

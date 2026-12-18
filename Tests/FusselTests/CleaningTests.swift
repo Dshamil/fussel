@@ -34,6 +34,16 @@ final class CleaningTests: XCTestCase {
         }
     }
 
+    func testXcodeSettingsAndSimulatorsAreKept() {
+        // Only what's inside these may go (like Previews or the simulator caches), never the folders themselves.
+        for path in ["Library/Developer/Xcode/UserData", "Library/Developer/CoreSimulator",
+                     "Library/Developer/CoreSimulator/Devices", "library/developer/XCODE/userdata"] {
+            XCTAssertFalse(Cleaner.isSafeToRemove(home.appendingPathComponent(path)), path)
+        }
+        XCTAssertTrue(Cleaner.isSafeToRemove(home.appendingPathComponent("Library/Developer/Xcode/UserData/Previews")))
+        XCTAssertTrue(Cleaner.isSafeToRemove(home.appendingPathComponent("Library/Developer/CoreSimulator/Caches")))
+    }
+
     func testPasswordsAndKeysAreNeverTouched() {
         for path in ["Library/Keychains", "Library/Keychains/login.keychain-db", ".ssh", ".ssh/id_ed25519",
                      ".gnupg/private-keys-v1.d", "library/KEYCHAINS/login.keychain-db"] {
@@ -152,10 +162,36 @@ final class CleaningTests: XCTestCase {
         for item in Scanner.scanJunk() {
             XCTAssertTrue(Cleaner.isSafeToRemove(item.url), item.url.path)
             XCTAssertFalse(item.permanent, "junk always goes to the Trash first: \(item.url.path)")
-            if item.group == "Developer" && item.name != "Xcode Derived Data" {
+            if item.group == "Developer" && (item.name.contains("Archives") || item.name.contains("Device Support")) {
                 XCTAssertFalse(item.preselected, "\(item.name) should wait for a decision")
             }
         }
+    }
+
+    /// Device support comes one row per system version and waits for a look; preview data is preselected.
+    func testXcodeJunkIsFoundPerVersion() throws {
+        let xcode = home.appendingPathComponent("Library/Developer/Xcode")
+        let support = xcode.appendingPathComponent("iOS DeviceSupport")
+        let previews = xcode.appendingPathComponent("UserData/Previews")
+        let made = [support, previews].filter { !fm.fileExists(atPath: $0.path) }
+        let version = support.appendingPathComponent("FusselTest \(UUID().uuidString)")
+        let preview = previews.appendingPathComponent("FusselTest-\(UUID().uuidString)")
+        for dir in [version, preview] {
+            try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            try Data(repeating: 1, count: 5000).write(to: dir.appendingPathComponent("data"))
+        }
+        defer {
+            try? fm.removeItem(at: version)
+            try? fm.removeItem(at: preview)
+            for dir in made { try? fm.removeItem(at: dir) }
+        }
+        let items = Scanner.developerJunk()
+        let row = try XCTUnwrap(items.first { $0.url.standardizedFileURL == version.standardizedFileURL })
+        XCTAssertFalse(row.preselected)
+        XCTAssertTrue(row.name.hasPrefix("iOS Device Support: "))
+        let previewRow = try XCTUnwrap(items.first { $0.name == "SwiftUI Preview Data" })
+        XCTAssertTrue(previewRow.preselected)
+        for item in items { XCTAssertTrue(Cleaner.isSafeToRemove(item.url), item.url.path) }
     }
 
     /// Caches inside an app's container: only their contents, never the folder itself, never Apple's.

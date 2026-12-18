@@ -84,18 +84,7 @@ enum Scanner {
             }
         }
 
-        let developer: [(String, String)] = [
-            ("Xcode Derived Data", "Developer/Xcode/DerivedData"),
-            ("Xcode Archives", "Developer/Xcode/Archives"),
-            ("Old Device Support", "Developer/Xcode/iOS DeviceSupport"),
-        ]
-        for (name, path) in developer {
-            let url = library.appendingPathComponent(path)
-            guard fm.fileExists(atPath: url.path) else { continue }
-            let bytes = size(of: url)
-            guard bytes > 0 else { continue }
-            items.append(found(CleanupItem(url: url, name: name, group: "Developer", size: bytes, preselected: name == "Xcode Derived Data")))
-        }
+        items += developerJunk()
 
         // Apps from the App Store (and other sandboxed apps) keep their caches inside their own container.
         // Looking in there needs Full Disk Access; without it macOS would ask once per app, so Fussel doesn't.
@@ -120,6 +109,40 @@ enum Scanner {
 
         items += leftoversOfRemovedApps()
         return sortedByGroup(items)
+    }
+
+    // MARK: Xcode
+
+    /// What Xcode leaves behind. Build data, preview and simulator caches rebuild themselves, so they are
+    /// preselected. Archives (needed to read crash reports of a shipped app) and device support (one folder
+    /// per iPhone, Watch or Apple TV system you once plugged in, rebuilt when you plug it in again) wait for a look.
+    static func developerJunk() -> [CleanupItem] {
+        let dev = library.appendingPathComponent("Developer")
+        var items: [CleanupItem] = []
+        let whole: [(name: String, path: String, preselected: Bool)] = [
+            ("Xcode Derived Data", "Xcode/DerivedData", true),
+            ("SwiftUI Preview Data", "Xcode/UserData/Previews", true),
+            ("Simulator Caches", "CoreSimulator/Caches", true),
+            ("Xcode Archives", "Xcode/Archives", false),
+        ]
+        for (name, path, preselected) in whole {
+            let url = dev.appendingPathComponent(path)
+            guard fm.fileExists(atPath: url.path) else { continue }
+            let bytes = size(of: url)
+            guard bytes > 0 else { continue }
+            items.append(found(CleanupItem(url: url, name: name, group: "Developer", size: bytes, preselected: preselected)))
+        }
+        // One row per system version, so the one for your current iPhone can stay.
+        for system in ["iOS", "watchOS", "tvOS", "visionOS", "macOS"] {
+            for version in children(of: dev.appendingPathComponent("Xcode/\(system) DeviceSupport"))
+            where !version.lastPathComponent.hasPrefix(".") {
+                let bytes = size(of: version)
+                guard bytes > 0 else { continue }
+                items.append(found(CleanupItem(url: version, name: "\(system) Device Support: \(version.lastPathComponent)",
+                                               group: "Developer", size: bytes, preselected: false)))
+            }
+        }
+        return items
     }
 
     // MARK: Leftovers of removed apps
