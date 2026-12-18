@@ -38,12 +38,12 @@ extension PreviewRenderer {
         writeGIF(crossfade(looks, hold: 1.6, steps: 10, wipe: true), to: dir.appendingPathComponent("styles.gif"))
         writeVideo(crossfade(sharpLooks, hold: 1.6, steps: 40, step: 1.0 / 60, wipe: true), to: dir.appendingPathComponent("styles.mp4"))
 
-        // Fussel himself: swinging his curl like while he scans, with a blink.
+        // Fussel himself: rocking like while he scans, with a blink.
         let fps = 30.0
         let frames: [(CGImage, Double)] = (0..<Int(2.2 * fps)).compactMap { i in
             let t = Double(i) / fps
             let tile = RoundedRectangle(cornerRadius: 54, style: .continuous).fill(Theme.graphite)
-                .overlay(FusselBody(blink: (0.9..<1.0).contains(t), curlTilt: 16 * sin(t * 2 * .pi / 1.1))
+                .overlay(FusselBody(blink: (0.9..<1.0).contains(t), tilt: 7 * sin(t * 2 * .pi / 1.1))
                     .frame(width: 184, height: 184))
                 .frame(width: 200, height: 200)
                 .padding(20)

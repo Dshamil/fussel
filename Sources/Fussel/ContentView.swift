@@ -311,15 +311,15 @@ private struct SidebarFussel: View {
                     .overlay(RoundedRectangle(cornerRadius: 9.5, style: .continuous)
                         .strokeBorder(Color.white.opacity(palette.isDark ? 0.14 : 0), lineWidth: 1))
             }
-            // While scanning the curl swings ±16° every 1.1 s and the eyes look slowly from side to side,
+            // While scanning he rocks ±7° every 1.1 s and the eyes look slowly from side to side,
             // resting a moment at each side; frames only run during the scan.
             TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !busy || reduceMotion || paused)) { timeline in
                 let t = timeline.date.timeIntervalSinceReferenceDate
-                let swing = 16 * sin(t * 2 * .pi / 1.1)
+                let swing = 7 * sin(t * 2 * .pi / 1.1)
                 let glance = sin(t * 2 * .pi / 2.8)
                 let look = 3.2 * CGFloat(glance.sign == .minus ? -1 : 1) * CGFloat(pow(abs(glance), 0.45))
                 GazingFussel(mood: mood, blink: blink && !cheering,
-                             curlTilt: busy && !reduceMotion ? swing : (hovering ? -18 : 0),
+                             tilt: busy && !reduceMotion ? swing : (hovering ? -8 : 0),
                              x: busy && !reduceMotion ? look : gaze.width,
                              y: busy && !reduceMotion ? 0 : gaze.height,
                              color: palette.isPure ? palette.text : .white,
@@ -399,7 +399,7 @@ private struct SidebarFussel: View {
 private struct GazingFussel: View, Animatable {
     let mood: MascotMood
     let blink: Bool
-    let curlTilt: Double
+    let tilt: Double
     var x: CGFloat
     var y: CGFloat
     let color: Color
@@ -411,7 +411,7 @@ private struct GazingFussel: View, Animatable {
     }
 
     var body: some View {
-        FusselBody(mood: mood, color: color, eyeColor: eyeColor, blink: blink, curlTilt: curlTilt, look: x, lookY: y).equatable()
+        FusselBody(mood: mood, color: color, eyeColor: eyeColor, blink: blink, tilt: tilt, look: x, lookY: y).equatable()
     }
 }
 

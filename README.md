@@ -28,8 +28,8 @@ Plus memory, CPU, battery and network at a glance, and a menu bar helper.
 
 <p align="center"><img src="docs/screenshots/list.png" width="640" alt="System Junk in groups, with explanations and safety labels"></p>
 
-<p align="center"><img src="docs/screenshots/fussel.gif" width="96" alt="Fussel swinging his curl"><br>
-<i>Fussel lives in your menu bar and swings his curl while he looks around.</i></p>
+<p align="center"><img src="docs/screenshots/fussel.gif" width="96" alt="Fussel rocking from side to side"><br>
+<i>Fussel lives in your menu bar and rocks from side to side while he looks around.</i></p>
 
 ## Safety first
 

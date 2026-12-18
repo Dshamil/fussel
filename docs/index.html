@@ -191,17 +191,17 @@ section { padding-block: clamp(56px, 9vw, 104px); border-top: 1px solid var(--li
 .swatches i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); transition: transform .35s cubic-bezier(.3,.7,.4,1.8); }
 .swatches button[aria-pressed="true"] i { transform: scale(1.15); }
 
-/* Fussel introduces himself: big on his graphite tile, blinking, and now and then a little wave of the curl. */
+/* Fussel introduces himself: big on his tile, blinking, and now and then a little rock from side to side. */
 .intro { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(28px, 6vw, 72px); align-items: center; margin-bottom: 48px; }
 .buddy { position: relative; }
-.buddy .tile-art { background: var(--graphite); border-radius: 28%; aspect-ratio: 1; display: grid; place-items: center; box-shadow: var(--shadow); }
+.buddy .tile-art { background: linear-gradient(#6E7087, #292A38); border-radius: 28%; aspect-ratio: 1; display: grid; place-items: center; box-shadow: var(--shadow); }
 .buddy svg { width: 62%; height: auto; }
 .bubble { position: absolute; top: -18px; right: -14px; background: var(--surface); color: var(--fg); border: 1px solid var(--line);
   font: 800 17px var(--display); padding: 10px 16px; border-radius: 18px 18px 18px 4px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
   animation: pop .5s cubic-bezier(.3,.7,.4,1.4) both .3s; }
 @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.9); } }
-.buddy .curl { animation: wave 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 35% 100%; }
-@keyframes wave { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-16deg); } 82% { transform: rotate(14deg); } 88% { transform: rotate(-8deg); } }
+.buddy .fluff { animation: wave 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 60%; }
+@keyframes wave { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-7deg); } 82% { transform: rotate(6deg); } 88% { transform: rotate(-3deg); } }
 .buddy .eye { animation: blink 5s infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
 
@@ -244,7 +244,7 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .buddy .curl, .buddy .eye, .bubble { animation: none; }
+  .buddy .fluff, .buddy .eye, .bubble { animation: none; }
   .download, .small-dl, .swatches button, .swatches i { transition: none; }
   .download:active, .small-dl:active { transform: none; }
 }
@@ -272,7 +272,7 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
 
 <header class="hero" id="top">
   <div class="wrap">
-    <img class="icon" src="logo.png" fetchpriority="high" alt="Fussel app icon: a white fluff ball with a curl on a graphite tile" width="168" height="168">
+    <img class="icon" src="logo.png" fetchpriority="high" alt="Fussel app icon: a white, cloud-like fluff ball with a grin on a slate tile" width="168" height="168">
     <h1>Less fluff,<br><span class="mark">more Mac.</span></h1>
     <p class="lede">Fussel finds caches, logs and forgotten files, tells you what each one is, and moves only what you choose to the Trash. No scare screens, no subscription.</p>
     <a class="download" href="https://github.com/Dshamil/fussel/releases/latest/download/Fussel-Installer.zip" data-download>
@@ -437,21 +437,17 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
 <script>
 (() => {
   // Fussel, drawn from the same geometry as FusselGeometry in Mascot.swift (100 × 100 design space).
-  const G = { cx: 50, cy: 54, r: 25.4, loop: "M50 30 Q42 18 50 12.7 Q58.7 9.4 58.7 18.7", strand: "M53.3 30 Q60 22 66.7 23.3",
-              eyes: [[42.7, 55.4], [57.3, 55.4]], ew: 6.6, eh: 10.8 };
+  const G = { body: "M23.40 49.95Q23.50 51 22.70 51.80Q21.90 52.60 21.15 53.40Q20.40 54.20 19.80 55.10Q19.20 56 18.80 57.05Q18.40 58.10 18.20 59.15Q18 60.20 18.10 61.30Q18.20 62.40 18.60 63.45Q19 64.50 19.70 65.30Q20.40 66.10 21.35 66.70Q22.30 67.30 23.35 67.50Q24.40 67.70 25.40 68Q26.40 68.30 26.80 69.30Q27.20 70.30 27.55 71.35Q27.90 72.40 28.45 73.35Q29 74.30 29.80 75.05Q30.60 75.80 31.55 76.35Q32.50 76.90 33.55 77.20Q34.60 77.50 35.70 77.55Q36.80 77.60 37.90 77.40Q39 77.20 40.05 77Q41.10 76.80 41.95 77.40Q42.80 78 43.65 78.75Q44.50 79.50 45.45 79.95Q46.40 80.40 47.45 80.70Q48.50 81 49.60 81.10Q50.70 81.20 51.80 81.10Q52.90 81 53.95 80.75Q55 80.50 56.05 80.10Q57.10 79.70 58 79.10Q58.90 78.50 59.75 77.80Q60.60 77.10 61.65 76.85Q62.70 76.60 63.75 76.90Q64.80 77.20 65.90 77.25Q67 77.30 68.05 77.05Q69.10 76.80 70.10 76.30Q71.10 75.80 72 75.15Q72.90 74.50 73.65 73.70Q74.40 72.90 75 72Q75.60 71.10 76 70.05Q76.40 69 76.70 67.95Q77 66.90 77.05 65.80Q77.10 64.70 77.50 63.75Q77.90 62.80 78.85 62.25Q79.80 61.70 80.50 60.85Q81.20 60 81.55 58.95Q81.90 57.90 81.90 56.80Q81.90 55.70 81.70 54.60Q81.50 53.50 81.10 52.50Q80.70 51.50 80.15 50.55Q79.60 49.60 78.95 48.70Q78.30 47.80 77.55 47Q76.80 46.20 75.95 45.50Q75.10 44.80 74.30 44.10Q73.50 43.40 73.40 42.35Q73.30 41.30 73.55 40.20Q73.80 39.10 73.50 38.05Q73.20 37 72.55 36.10Q71.90 35.20 71.10 34.45Q70.30 33.70 69.35 33.15Q68.40 32.60 67.40 32.20Q66.40 31.80 65.30 31.60Q64.20 31.40 63.10 31.35Q62 31.30 61.30 30.50Q60.60 29.70 60.70 28.60Q60.80 27.50 60.55 26.45Q60.30 25.40 59.55 24.60Q58.80 23.80 57.80 23.40Q56.80 23 55.70 22.90Q54.60 22.80 53.50 22.95Q52.40 23.10 51.35 23.40Q50.30 23.70 49.25 24.10Q48.20 24.50 47.25 25.05Q46.30 25.60 45.40 26.25Q44.50 26.90 43.65 27.60Q42.80 28.30 42.05 29.05Q41.30 29.80 40.60 30.70Q39.90 31.60 39.05 32.20Q38.20 32.80 37.10 32.60Q36 32.40 34.90 32.45Q33.80 32.50 32.80 32.90Q31.80 33.30 30.80 33.80Q29.80 34.30 28.95 34.95Q28.10 35.60 27.25 36.35Q26.40 37.10 25.70 37.95Q25 38.80 24.40 39.70Q23.80 40.60 23.30 41.60Q22.80 42.60 22.55 43.65Q22.30 44.70 22.35 45.80Q22.40 46.90 22.85 47.90Q23.30 48.90 23.40 49.95Z",
+              mouth: "M54.60 57.60Q54.70 58 54.95 58.30Q55.20 58.60 55.45 58.90Q55.70 59.20 56 59.45Q56.30 59.70 56.65 59.85Q57 60 57.40 60.10Q57.80 60.20 58.20 60.20Q58.60 60.20 58.95 60.10Q59.30 60 59.65 59.85Q60 59.70 60.30 59.45Q60.60 59.20 60.90 58.90Q61.20 58.60 61.40 58.30Q61.60 58 61.75 57.60Q61.90 57.20 62 56.85Q62.10 56.50 62.10 56.10Q62.10 55.70 62.05 55.30Q62 54.90 61.80 54.60Q61.60 54.30 61.20 54.25Q60.80 54.20 60.45 54.35Q60.10 54.50 59.70 54.60Q59.30 54.70 58.95 54.80Q58.60 54.90 58.20 55Q57.80 55.10 57.40 55.20Q57 55.30 56.65 55.35Q56.30 55.40 55.90 55.45Q55.50 55.50 55.15 55.65Q54.80 55.80 54.60 56.10Q54.40 56.40 54.45 56.80Q54.50 57.20 54.60 57.60Z",
+              eyes: [[47.3, 57.2, 7.5, 10.6, -7], [68.1, 52.9, 6.2, 9.8, -13]] };
   const GRAPHITE = "#2B2D33";
   function figure(mood) {
-    const eyes = G.eyes.map(([x, y]) => {
-      if (mood === "happy" || mood === "sleepy") {
-        const bend = mood === "happy" ? -4 : 3, a = x - G.ew / 2 - 0.6, b = x + G.ew / 2 + 0.6;
-        return `<path d="M${a} ${y} Q${x} ${y + bend} ${b} ${y}" fill="none" stroke="${GRAPHITE}" stroke-width="2.4" stroke-linecap="round"/>`;
-      }
-      return `<ellipse class="eye" cx="${x}" cy="${y}" rx="${G.ew / 2}" ry="${G.eh / 2}" fill="${GRAPHITE}"/>`;
+    const eyes = G.eyes.map(([x, y, w, h, a]) => {
+      const r = mood === "happy" ? -2 : mood === "sleepy" ? 2.2 : 0; // eyes never close, they look up or down
+      return `<g transform="rotate(${a} ${x} ${y + r})"><ellipse class="eye" cx="${x}" cy="${y + r}" rx="${w / 2}" ry="${h / 2}" fill="${GRAPHITE}"/></g>`;
     }).join("");
-    return `<svg viewBox="17 6 66 78" role="img" aria-label="Fussel"><g class="curl">` +
-      `<path d="${G.loop}" fill="none" stroke="#fff" stroke-width="4.7" stroke-linecap="round"/>` +
-      `<path d="${G.strand}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>` +
-      `<circle cx="${G.cx}" cy="${G.cy}" r="${G.r}" fill="#fff"/>${eyes}</svg>`;
+    return `<svg viewBox="14 18 72 68" role="img" aria-label="Fussel"><g class="fluff">` +
+      `<path d="${G.body}" fill="#fff"/><path d="${G.mouth}" fill="${GRAPHITE}"/>${eyes}</g></svg>`;
   }
   document.querySelectorAll("[data-art]").forEach(el => { el.innerHTML = figure(el.dataset.art); });
 

@@ -21,7 +21,7 @@ cp /usr/bin/true "$APP/Contents/MacOS/Logo"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>app.fussel.logo-render</string>
+<key>CFBundleIdentifier</key><string>app.fussel.logo-render.$$</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleExecutable</key><string>Logo</string>
 <key>CFBundleIconName</key><string>AppIcon</string>
