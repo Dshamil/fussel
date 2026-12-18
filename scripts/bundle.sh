@@ -23,6 +23,7 @@ cp "$BIN" "$APP/Contents/MacOS/Fussel"
 chmod +x "$APP/Contents/MacOS/Fussel"
 # The Liquid Glass icon, compiled from design/AppIcon.icon by scripts/icon.sh.
 cp "$ROOT/Resources/AppIcon/Assets.car" "$ROOT/Resources/AppIcon/AppIcon.icns" "$APP/Contents/Resources/"
+cp "$ROOT/Resources/Fussel.png" "$APP/Contents/Resources/"
 sed -e "s/__VERSION__/$VERSION/g" -e "s/__BUILD__/$BUILD/g" "$ROOT/Resources/Info.plist" > "$APP/Contents/Info.plist"
 
 # With the Fussel certificate (on GitHub, see the workflow), every version carries the same signature,

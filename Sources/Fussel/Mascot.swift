@@ -31,6 +31,8 @@ enum FusselGeometry {
         (CGPoint(x: 47.3, y: 57.2), CGSize(width: 7.5, height: 10.6), -7),
         (CGPoint(x: 68.1, y: 52.9), CGSize(width: 6.2, height: 9.8), -13),
     ]
+    /// Where the picture of Fussel (Resources/Fussel.png, cut from the app icon, without his face) sits.
+    static let artRect = CGRect(x: 16.16, y: 21.28, width: 67.89, height: 61.87)
     /// How far the eyes move up (negative) or down for a mood.
     static func moodRise(_ mood: MascotMood) -> CGFloat {
         switch mood {
@@ -64,6 +66,16 @@ enum FusselGeometry {
         let one = p(1, 1), zero = p(0, 0)
         return oval.applying(CGAffineTransform(a: one.x - zero.x, b: 0, c: 0, d: one.y - zero.y, tx: zero.x, ty: zero.y))
     }
+}
+
+/// The picture of Fussel from the app icon, without his face, so his eyes and grin can move on top.
+/// Preview renders run without the app bundle and take it from the project.
+enum FusselArt {
+    static let image: NSImage? = {
+        if let url = Bundle.main.url(forResource: "Fussel", withExtension: "png") { return NSImage(contentsOf: url) }
+        return NSImage(contentsOf: URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            .appendingPathComponent("Resources/Fussel.png"))
+    }()
 }
 
 /// Fussel's bedtime: from 23:00 to 6:00 he dozes, looking down.
@@ -107,7 +119,13 @@ struct FusselBody: View, Equatable {
             ctx.rotate(by: .degrees(tilt))
             ctx.translateBy(x: -g.center.x * s, y: -g.center.y * s)
 
-            ctx.fill(g.smooth(g.outline, p), with: .color(color))
+            // White Fussel is the picture from the app icon; other colors (Pure) draw his outline.
+            if color == .white, let art = FusselArt.image {
+                let r = g.artRect
+                ctx.draw(Image(nsImage: art), in: CGRect(x: r.minX * s, y: r.minY * s, width: r.width * s, height: r.height * s))
+            } else {
+                ctx.fill(g.smooth(g.outline, p), with: .color(color))
+            }
             // The grin only where it is big enough to read; it follows the eyes a little.
             if s >= 0.3 {
                 let m = g.mouth.map { CGPoint(x: $0.x + look * 0.6, y: $0.y + lookY * 0.6) }
@@ -190,8 +208,14 @@ enum MenuBarIcon {
             cg.setStrokeColor(NSColor.black.cgColor)
             cg.setLineCap(.round)
             let p: (CGFloat, CGFloat) -> CGPoint = { CGPoint(x: $0, y: $1) }
-            cg.addPath(g.smooth(g.outline, p).cgPath)
-            cg.fillPath()
+            // His silhouette straight from the icon picture (a template image only uses its shape),
+            // or the traced outline if the picture is missing.
+            if let art = FusselArt.image {
+                art.draw(in: g.artRect, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+            } else {
+                cg.addPath(g.smooth(g.outline, p).cgPath)
+                cg.fillPath()
+            }
 
             cg.setBlendMode(.destinationOut)
             // Happy looks up, asleep looks down; the eyes stay open.
