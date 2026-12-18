@@ -14,9 +14,23 @@ xcrun actool "$ROOT/design/AppIcon.icon" --compile "$OUT" --platform macosx \
   --output-partial-info-plist "$TMP/partial.plist" >/dev/null
 
 # Let the Mac draw the glass icon once, from a throwaway app, for the README logo.
+# The Mac draws icons in its own icon style (with Dark icons: the black tile), so the logo is drawn
+# from a copy whose dark look is the light one: the website always shows the slate tile.
+LIGHT="$TMP/light/AppIcon.icon"
+mkdir -p "$TMP/light" "$TMP/light-out" && cp -R "$ROOT/design/AppIcon.icon" "$LIGHT"
+/usr/bin/python3 - "$LIGHT/icon.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+fill = d["fill-specializations"][0]["value"]
+d["fill-specializations"] = [{"value": fill}, {"appearance": "dark", "value": fill}]
+json.dump(d, open(sys.argv[1], "w"), indent=2)
+PY
+xcrun actool "$LIGHT" --compile "$TMP/light-out" --platform macosx \
+  --minimum-deployment-target 14.0 --app-icon AppIcon \
+  --output-partial-info-plist "$TMP/light.plist" >/dev/null
 APP="$TMP/Logo.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$OUT/Assets.car" "$OUT/AppIcon.icns" "$APP/Contents/Resources/"
+cp "$TMP/light-out/Assets.car" "$TMP/light-out/AppIcon.icns" "$APP/Contents/Resources/"
 cp /usr/bin/true "$APP/Contents/MacOS/Logo"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
